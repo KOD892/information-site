@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Noticia+Text:ital,wght@0,400;0,700;1,400;1,700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Pacifico&display=swap');
 :root {
   --primary: #fafaf0;
   --secondary: #deded5;
@@ -98,6 +99,11 @@ img{
 #spotlight .svg-path svg{
   width: 100%;
   height: auto;
+}
+.pacifico-regular {
+  font-family: "Pacifico", cursive;
+  font-weight: 400;
+  font-style: normal;
 }
 
 @media (max-width: 800px) {

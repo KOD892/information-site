@@ -1,4 +1,5 @@
 <template>
+  <Navbar/>
   <section id="hero">
     <h1> Designed to keep Information clear and Connected</h1>
   </section>
@@ -64,6 +65,7 @@ import {ref, onMounted, onBeforeUnmount, nextTick} from "vue";
 import  gsap from "gsap";
 import {ScrollTrigger} from "gsap/ScrollTrigger";
 import lenis from "lenis";
+import Navbar from "@/components/Navbar.vue";
 
 const strokePath = ref(null)
 gsap.registerPlugin(ScrollTrigger);
