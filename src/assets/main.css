@@ -41,7 +41,7 @@ img{
 }
 
 #outro{
-  z-index:0;
+  z-index:3;
 }
 #hero,#outro{
   height: 100svh;
@@ -62,12 +62,13 @@ img{
   text-align: center;
 }
 #spotlight{
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 10rem;
   overflow: hidden;
-  /* z-index: 2; */
-   background-color: var(--primary);
+  background-color: var(--primary);
+  z-index: 2;
 }
 #spotlight .row{
   display: flex;

@@ -29,7 +29,7 @@
     <div class="row container">
       <div class="col">
         <div class="img">
-        <img src="/assets/img3.png" alt=""></img>
+        <img src="/assets/img3.png" alt="">
         </div>
 
       </div>
@@ -46,7 +46,7 @@
     </div>
     <div class="row container">
       <div class="img">
-        <img src="/assets/img1.png" alt=""></img>
+        <img src="/assets/img1.png" alt="">
       </div>
     </div>
     <div class="svg-path">
@@ -77,7 +77,7 @@ gsap.registerPlugin(ScrollTrigger);
 const ln = new lenis()
 let ctx;
 onMounted(async()=>{
-
+  nextTick()
   ctx = gsap.context(()=>{
     ln.on("scroll", ScrollTrigger.update)
     gsap.ticker.add((time)=>{
@@ -86,28 +86,42 @@ onMounted(async()=>{
     gsap.ticker.lagSmoothing(0)
 
     // Ensure stacking order so cards slide over each other
-    gsap.set(hero.value, { zIndex: 0 });
-    gsap.set(spotlight.value, { zIndex: 10 });
-    gsap.set(outro.value, { zIndex: 20 });
+    // gsap.set(hero.value, { zIndex: 0 });
+    // gsap.set(spotlight.value, { zIndex: 10 });
+    // gsap.set(outro.value, { zIndex: 20 });
 
-    // Animate image from hero section to spotlight position
-    gsap.fromTo(movingImage.value, {
-      y: -500,
-      zIndex: 100,
-      position: "relative"
-    }, {
-      y: 0,
-      zIndex: 100,
-      position: "relative",
-      scrollTrigger: {
+    // // Animate image from hero section to spotlight position
+    // gsap.fromTo(movingImage.value, {
+    //   y: -500,
+    //   zIndex: 100,
+    //   position: "relative"
+    // }, {
+    //   y: 0,
+    //   zIndex: 100,
+    //   position: "relative",
+    //   scrollTrigger: {
+    //     trigger: spotlight.value,
+    //     start: "top bottom",
+    //     end: "top 20%",
+    //     scrub: true
+    //   }
+    // })
+
+    const pathLength = strokePath.value.getTotalLength();
+    strokePath.value.style.strokeDasharray = pathLength;
+    strokePath.value.style.strokeDashoffset = pathLength;  
+
+    gsap.to(strokePath.value,{
+      strokeDashoffset:0,
+      ease: 'none',
+      scrollTrigger:{
         trigger: spotlight.value,
-        start: "top bottom",
-        end: "top 20%",
-        scrub: true
+        start: "top ",
+        end: "bottom bottom",
+        scrub: true,
       }
     })
-
-    //scroll page stack effect
+    // //scroll page stack effect
     const tl = gsap.timeline({
       scrollTrigger:{
       trigger: hero.value,
@@ -123,30 +137,20 @@ onMounted(async()=>{
     // Pin spotlight so outro slides over it as well
     ScrollTrigger.create({
       trigger: spotlight.value,
-      start: "bottom center",
+      start: "bottom bottom",
       end: "bottom top",
       pin: true,
       pinSpacing: false
     });
-
-    const pathLength = strokePath.value.getTotalLength();
-    strokePath.value.style.strokeDasharray = pathLength;
-    strokePath.value.style.strokeDashoffset = pathLength;      // end: () => fakeScrollRatio ? `+=${innerpanel.offsetHeight}` : "bottom top",
-
     tl.to('#hero h1',{
-      scale: 0.5,
+       scale: 0.5,
     })
+    
+    // end: () => fakeScrollRatio ? `+=${innerpanel.offsetHeight}` : "bottom top",
 
-    gsap.to(strokePath.value,{
-      strokeDashoffset:0,
-      ease: 'none',
-      scrollTrigger:{
-        trigger: spotlight.value,
-        start: "top top",
-        end: "center center",
-        scrub: true,
-      }
-    })
+
+
+  
 
   })
 })
@@ -158,12 +162,29 @@ onBeforeUnmount(() => {
 </script>
 
 <style  scoped>
-  .panel{
+   .panel{
     position: relative;
-    width: 100%;
+    /* width: 100%; */
     min-height: 100vh;
-    background-color: #fff; /* Ensure panels cover each other */
+    overflow-x: hidden; /*Prevent horizontal scrollbars */
   }
- 
+/*
+  .svg-path {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none; /* Allows clicking through the SVG layer 
+    z-index: 50;
+  }
+
+  .svg-path svg {
+    width: 100%;
+    height: 100%;
+    max-width: 801px; /* Corresponds to the SVG's original width attribute 
+    margin: 0 auto;
+    display: block;
+  } */
 
 </style>
