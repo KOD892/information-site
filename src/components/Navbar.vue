@@ -31,7 +31,7 @@ const items = [
   z-index: 10;
 }
 .logo{
-  font-size: 2rem;
+  font-size: clamp(1.5rem, 2svw ,2rem);
   font-weight: bold;
   letter-spacing: 0.3rem;
 }

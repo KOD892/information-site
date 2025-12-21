@@ -1,11 +1,11 @@
 <template>
   <Navbar/>
-  <section id="hero">
+  <section ref="hero" id="hero" class="panel">
     <h1> Designed to keep Information clear and Connected</h1>
   </section>
-  <section id="spotlight">
-    <div class="row">
-      <div class="img">
+  <section ref="spotlight" id="spotlight" class="panel">
+    <div class="row first-row">
+      <div ref="movingImage" class="img">
         <img src="/assets/img4.png" alt="">
       </div>
     </div>
@@ -55,7 +55,7 @@
       </svg>
     </div>
   </section>
-  <section id="outro">
+  <section ref="outro" id="outro" class="panel">
     <h1> Clear and ready Information, what's Next? </h1>
   </section>
 </template>
@@ -68,6 +68,11 @@ import lenis from "lenis";
 import Navbar from "@/components/Navbar.vue";
 
 const strokePath = ref(null)
+const spotlight = ref(null)
+const hero = ref(null)
+const outro = ref(null)
+const movingImage = ref(null)
+
 gsap.registerPlugin(ScrollTrigger);
 const ln = new lenis()
 let ctx;
@@ -80,17 +85,65 @@ onMounted(async()=>{
     })
     gsap.ticker.lagSmoothing(0)
 
+    // Ensure stacking order so cards slide over each other
+    gsap.set(hero.value, { zIndex: 0 });
+    gsap.set(spotlight.value, { zIndex: 10 });
+    gsap.set(outro.value, { zIndex: 20 });
+
+    // Animate image from hero section to spotlight position
+    gsap.fromTo(movingImage.value, {
+      y: -500,
+      zIndex: 100,
+      position: "relative"
+    }, {
+      y: 0,
+      zIndex: 100,
+      position: "relative",
+      scrollTrigger: {
+        trigger: spotlight.value,
+        start: "top bottom",
+        end: "top 20%",
+        scrub: true
+      }
+    })
+
+    //scroll page stack effect
+    const tl = gsap.timeline({
+      scrollTrigger:{
+      trigger: hero.value,
+      start: "top top",
+      end: "bottom top",
+      pin: true,
+      pinSpacing: false, // Allows the next section to scroll over this one
+      // end: () => fakeScrollRatio ? `+=${innerpanel.offsetHeight}` : "bottom top",
+      scrub: true
+    }
+    })
+
+    // Pin spotlight so outro slides over it as well
+    ScrollTrigger.create({
+      trigger: spotlight.value,
+      start: "bottom center",
+      end: "bottom top",
+      pin: true,
+      pinSpacing: false
+    });
+
     const pathLength = strokePath.value.getTotalLength();
     strokePath.value.style.strokeDasharray = pathLength;
-    strokePath.value.style.strokeDashoffset = pathLength;
+    strokePath.value.style.strokeDashoffset = pathLength;      // end: () => fakeScrollRatio ? `+=${innerpanel.offsetHeight}` : "bottom top",
+
+    tl.to('#hero h1',{
+      scale: 0.5,
+    })
 
     gsap.to(strokePath.value,{
       strokeDashoffset:0,
       ease: 'none',
       scrollTrigger:{
-        trigger: "#spotlight",
+        trigger: spotlight.value,
         start: "top top",
-        end: "bottom bottom",
+        end: "center center",
         scrub: true,
       }
     })
@@ -98,9 +151,19 @@ onMounted(async()=>{
   })
 })
 
+onBeforeUnmount(() => {
+  ctx.revert();
+});
 
 </script>
 
-<style lang="scss" scoped>
+<style  scoped>
+  .panel{
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    background-color: #fff; /* Ensure panels cover each other */
+  }
+ 
 
 </style>
