@@ -1,18 +1,18 @@
 <template>
-  <Navbar/>
+  <Navbar ref="nav"/>
   <section ref="hero" id="hero" class="panel">
-    <h1> Designed to keep Information clear and Connected</h1>
+    <h1 ref="heroTitle"> Designed to keep Information clear and Connected</h1>
   </section>
   <section ref="spotlight" id="spotlight" class="panel">
     <div class="row first-row">
       <div ref="movingImage" class="img">
-        <img src="/assets/img4.png" alt="">
+        <img ref="img4" src="/assets/img4.png" alt="">
       </div>
     </div>
     <div class="row container">
       <div class="col">
       <div class="card">
-        <h2>A clean way to handle stuffs</h2>
+        <h2 ref="cardTitle1">A clean way to handle stuffs</h2>
         <p>
           Lorem ipsum dolor sit amet, consectetur adipisicing elit. Aliquam cum, harum. Adipisci dignissimos
           error nemo odio pariatur perspiciatis quasi repellat soluta tempora tempore, tenetur velit, vitae.
@@ -22,14 +22,14 @@
       </div>
       <div class="col">
         <div class="img">
-          <img src="/assets/img2.png" alt="">
+          <img ref="img2" src="/assets/img2.png" alt="">
         </div>
       </div>
     </div>
     <div class="row container">
       <div class="col">
         <div class="img">
-        <img src="/assets/img3.png" alt="">
+        <img ref="img3" src="/assets/img3.png" alt="">
         </div>
 
       </div>
@@ -46,7 +46,7 @@
     </div>
     <div class="row container">
       <div class="img">
-        <img src="/assets/img1.png" alt="">
+        <img ref="img1" src="/assets/img1.png" alt="">
       </div>
     </div>
     <div class="svg-path">
@@ -56,26 +56,35 @@
     </div>
   </section>
   <section ref="outro" id="outro" class="panel">
-    <h1> Clear and ready Information, what's Next? </h1>
+    <h1 ref="outroTitle"> Clear and ready Information, what's Next? </h1>
   </section>
 </template>
 
 <script setup>
 import {ref, onMounted, onBeforeUnmount, nextTick} from "vue";
 import  gsap from "gsap";
-import {ScrollTrigger} from "gsap/ScrollTrigger";
+import {ScrollTrigger, SplitText } from "gsap/all";
 import lenis from "lenis";
 import Navbar from "@/components/Navbar.vue";
+import { useAnimateOnIntersect } from "@/composables/animateOnIntersect";
 
 const strokePath = ref(null)
 const spotlight = ref(null)
 const hero = ref(null)
+const nav = ref(null)
 const outro = ref(null)
 const movingImage = ref(null)
+const heroTitle = ref(null)
+const outroTitle = ref(null)
+const img1 = ref(null)
+const img2 = ref(null)
+const img3 = ref(null)
+const img4 = ref(null)
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, SplitText);
 const ln = new lenis()
 let ctx;
+
 onMounted(async()=>{
   nextTick()
   ctx = gsap.context(()=>{
@@ -84,6 +93,76 @@ onMounted(async()=>{
       ln.raf(time * 1000);
     })
     gsap.ticker.lagSmoothing(0)
+
+    // Reusable function to create the title animation
+    const createTitleAnimation = (element) => {
+      const titleSplit = new SplitText(element, { type: 'words' });
+      return gsap.from(titleSplit.words, {
+        opacity: 0,
+        y: 20,
+        stagger: 0.1,
+        duration: 0.5,
+      });
+    };
+    const createTextAnimation = (element)=>{
+      const textSplit = new SplitText(element, { type: 'lines' });
+      return gsap.from(textSplit.lines, {
+        opacity: 0,
+        y: 20,
+        stagger: 0.1,
+        duration: 0.5,
+      });
+    }
+
+    // Reusable function to create the image animation
+    // const createImageAnimation = (element) => {
+    //   return gsap.from(element, {
+    //     opacity: 0,
+    //     y: 50,
+    //     scale: 0.5,
+    //     duration: 1,
+    //     ease: 'power2.out',
+    //   });
+    // };
+// or select all images within a specific container
+    const images = gsap.utils.toArray("#spotlight img");
+    const texts = gsap.utils.toArray('.card p');
+    console.log(texts)
+
+    // The composable accepts arrays directly now
+    useAnimateOnIntersect(texts, createTextAnimation, { reverse: false })
+
+  useAnimateOnIntersect(images, (el) =>
+  gsap.timeline({ paused: true })
+    .from(el, {
+      opacity: 0,
+      scale: 0.5,
+      y: 40,
+      duration: 0.6,
+      ease: "power3.out",
+    })
+    .to(el, {
+      y: "-=10",
+      scale: 1.05,
+      duration: 1.5,
+      ease: "sine.inOut",
+      repeat: -1,
+      yoyo: true,
+    })
+, { reverse: false });
+
+
+
+    // Use the composable for each title
+    useAnimateOnIntersect(heroTitle, createTitleAnimation, { reverse: false });
+    useAnimateOnIntersect(outroTitle, createTitleAnimation, { reverse: false });
+    
+
+    // Use the composable for each image
+    // useAnimateOnIntersect(img1, createImageAnimation);
+    // useAnimateOnIntersect(img2, createImageAnimation);
+    // useAnimateOnIntersect(img3, createImageAnimation);
+    // useAnimateOnIntersect(img4, createImageAnimation);
 
     // Ensure stacking order so cards slide over each other
     // gsap.set(hero.value, { zIndex: 0 });
@@ -133,6 +212,13 @@ onMounted(async()=>{
       scrub: true
     }
     })
+    // const tl2 = gsap.timeline({
+    //   defaults:{
+    //     ease: "power2.inOut"
+    //   }
+    // }).from(nav.value,{
+    //   y:20,
+    // })
 
     // Pin spotlight so outro slides over it as well
     ScrollTrigger.create({

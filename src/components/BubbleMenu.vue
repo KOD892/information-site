@@ -81,9 +81,7 @@ onMounted(() => {
 
 
 })
-console.log(props.items)
 const toggleMenu = () => {
-  console.log('open menu')
   isOpen.value = !isOpen.value
   if(isOpen.value){
     tl?.play()
